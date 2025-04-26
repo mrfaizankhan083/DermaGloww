@@ -38,6 +38,8 @@ router.get("/context", auth.required, auth.user, async (request, response) => {
 });
 
 router.post("/signup", async (request, response) => {
+
+  
   const { name, email, password } = request.body; // received the data from frontend and destructured the data comes in the body
   try {
    if(!name ||  !email || !password ) {
@@ -83,16 +85,9 @@ router.post("/login", async (request, response) => {
     if (!user)
       return ResponseHandler.badRequest(
         response,
-        "Either incorrect username or password "
+        "User not found"
       );
 
-  
-
-    if (user.authType !== "google" && !user.hash)
-      return ResponseHandler.badRequest(
-        response,
-        "Account setup incomplete! Please complete signup first."
-      );
 
     if (!user.validPassword(password))
       return ResponseHandler.badRequest(response, "Invalid credentials");
@@ -115,9 +110,8 @@ router.post("/send/verify-link/:email", async (req, res) => {
     if (!user) return ResponseHandler.badRequest(res, "User not found");
 
     // Generate new verification token
-    const { token, expiresAt } = generateVerificationToken();
+    const { token } = generateVerificationToken();
     user.verifyToken = token;
-    user.verifyTokenExpires = expiresAt;
     await user.save();
 
     // Send verification email
@@ -141,21 +135,15 @@ router.post("/reset-password/:token", async (req, res) => {
   const { token } = req.params;
   const {password} = req.body;
 
-console.log("token", token)
-console.log("password", password)
-
-
   try {
     const user = await User.findOne({
       verifyToken: token,
-      verifyTokenExpires: { $gt: Date.now() },
     });
 
     if (!user) return ResponseHandler.badRequest(res, "Invalid or expired token");
 
     // Mark the user as verified
     user.verifyToken = null;
-    user.verifyTokenExpires = null;
 
     user.setPassword(password);
     await user.save();
@@ -168,13 +156,8 @@ console.log("password", password)
 
 router.post("/set-new-password", async (request, response) => {
   try {
-    const { email, otp, password } = request.body;
-    if (!otp) {
-      return ResponseHandler.badRequest(
-        response,
-        "Otp not found please reset password again"
-      );
-    }
+    const { email,  password } = request.body;
+   
     if (!password || !email?.trim())
       return ResponseHandler.badRequest(
         response,
@@ -183,19 +166,16 @@ router.post("/set-new-password", async (request, response) => {
 
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
-      authType: "local",
     });
+
     if (!user) return ResponseHandler.badRequest(response, "User not found!");
 
-    if (user.otp == otp && user.otpExpires > Date.now()) {
+   
       user.setPassword(password);
-      user.otp = null;
-      user.otpExpires = null;
+      
       await user.save();
       return ResponseHandler.ok(response, "Password reset successfully!");
-    } else {
-      return ResponseHandler.badRequest(response, "Invalid Token");
-    }
+    
   } catch (err) {
     console.log(err, "err");
     return ResponseHandler.badRequest(response, err);

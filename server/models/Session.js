@@ -1,5 +1,5 @@
 let mongoose = require( "mongoose" );
-const slug = require( "slug" );
+    const slug = require( "slug" );
 
 let SessionSchema = new mongoose.Schema(
     {

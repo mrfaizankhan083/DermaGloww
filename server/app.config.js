@@ -26,10 +26,8 @@ module.exports = ( app ) => {
     } )
   );
 
-  app.use( compression() );
-  app.use( bodyParser.urlencoded( { extended: false, limit: "500mb" } ) );
+ 
   app.use( bodyParser.json( { limit: "500mb" } ) );
-  app.use( express.static( path.join( __dirname, "/public" ) ) );
 
   const connectToDatabase = async () => {
     try {
@@ -44,14 +42,10 @@ module.exports = ( app ) => {
 
   // Models/Schemas
   require( "./models/User" );
-
   require( "./models/Session" );
 
-
-
-
   // API Routes
-  app.use( require( "./routes" ) );
+  app.use(require( "./routes" ) );
 
   app.use( ( req, res, next ) => {
     const err = new Error( "Not Found" );
