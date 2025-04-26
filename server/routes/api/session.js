@@ -1,17 +1,17 @@
-let mongoose = require( "mongoose" );
-let router = require( "express" ).Router();
-const axios = require( "axios" );
+let mongoose = require("mongoose");
+let router = require("express").Router();
+const axios = require("axios");
 let {
     OkResponse,
     BadRequestResponse,
     UnauthorizedResponse,
-} = require( "express-http-response" );
-const { default: fetch } = require( "node-fetch" );
-const { auth } = require( "../../middlewares" );
-const { ResponseHandler } = require( "../../utils" );
-let User = mongoose.model( "User" );
-let Session = mongoose.model( "Session" );
-const { openai } = require( "../../utils/openGpt" );
+} = require("express-http-response");
+const { default: fetch } = require("node-fetch");
+const { auth } = require("../../middlewares");
+const { ResponseHandler } = require("../../utils");
+let User = mongoose.model("User");
+let Session = mongoose.model("Session");
+const { openai } = require("../../utils/openGpt");
 
 
 
@@ -20,14 +20,14 @@ router.get(
     "/user-sessions",
     auth.required,
     auth.user,
-    async ( req, res, next ) => {
-        console.log( "Reqyest user coming", req.user )
+    async (req, res, next) => {
+        console.log("Reqyest user coming", req.user)
         try {
-            const sessions = await Session.find( { sender: req.user._id } )
-                .sort( { createdAt: -1 } ); // Sort by newest first
-            return ResponseHandler.ok( res, sessions );
-        } catch ( err ) {
-            return ResponseHandler.badRequest( res, err.message );
+            const sessions = await Session.find({ sender: req.user._id })
+                .sort({ createdAt: -1 }); // Sort by newest first
+            return ResponseHandler.ok(res, sessions);
+        } catch (err) {
+            return ResponseHandler.badRequest(res, err.message);
         }
     }
 );
@@ -39,20 +39,20 @@ router.get(
     "/:sessionId",
     auth.required,
     auth.user,
-    async ( req, res, next ) => {
+    async (req, res, next) => {
         try {
             const { sessionId } = req.params;
 
             // Find the session by ID
-            const session = await Session.findById( sessionId );
-            if ( !session ) {
-                return ResponseHandler.badRequest( res, "Session not found" );
+            const session = await Session.findById(sessionId);
+            if (!session) {
+                return ResponseHandler.badRequest(res, "Session not found");
             }
 
             // Return the messages from the session
-            return ResponseHandler.ok( res, { messages: session.messages } );
-        } catch ( err ) {
-            return ResponseHandler.badRequest( res, err.message );
+            return ResponseHandler.ok(res, { messages: session.messages });
+        } catch (err) {
+            return ResponseHandler.badRequest(res, err.message);
         }
     }
 );
@@ -63,11 +63,11 @@ router.post(
     "/save",
     auth.required,
     auth.user,
-    async ( req, res, next ) => {
-        console.log( "Saving session", req.body );
+    async (req, res, next) => {
+        console.log("Saving session", req.body);
         try {
-            if ( !req.body ) {
-                return ResponseHandler.badRequest( res, "Missing required parameters" );
+            if (!req.body) {
+                return ResponseHandler.badRequest(res, "Missing required parameters");
             }
 
             const { form } = req.body;
@@ -93,7 +93,7 @@ router.post(
             } = form;
 
             // Create new session with assessment data
-            const newSession = await Session( {
+            const newSession = await Session({
                 sender: req.user._id,
                 assesment: {
                     skinType,
@@ -114,42 +114,42 @@ router.post(
                     workEnvironment, specificSkinIssues
                 },
                 messages: [] // Initialize with empty messages array
-            } );
+            });
 
             await newSession.save();
 
-            return ResponseHandler.ok( res, newSession );
-        } catch ( err ) {
-            console.log( "Error coming", err.message )
-            return ResponseHandler.badRequest( res, err.message );
+            return ResponseHandler.ok(res, newSession);
+        } catch (err) {
+            console.log("Error coming", err.message)
+            return ResponseHandler.badRequest(res, err.message);
         }
     }
 );
 
-router.post( "/", auth.required, auth.user, async ( req, res, next ) => {
+router.post("/", auth.required, auth.user, async (req, res, next) => {
     const { sessionId } = req.body;
     const { message } = req.body;
 
     try {
         // Validate input
-        if ( !sessionId || !message ) {
-            return ResponseHandler.badRequest( res, "Missing sessionId or message" );
+        if (!sessionId || !message) {
+            return ResponseHandler.badRequest(res, "Missing sessionId or message");
         }
 
         // Check message length to prevent token overflow
-        if ( message.length > 500 ) {
-            return ResponseHandler.badRequest( res, "Message is too long. Please limit your question to 500 characters." );
+        if (message.length > 500) {
+            return ResponseHandler.badRequest(res, "Message is too long. Please limit your question to 500 characters.");
         }
 
-        const foundSession = await Session.findById( sessionId );
-        if ( !foundSession ) return ResponseHandler.badRequest( res, "Session not found" );
+        const foundSession = await Session.findById(sessionId);
+        if (!foundSession) return ResponseHandler.badRequest(res, "Session not found");
 
         // Properly format previous messages with correct roles
         // Limit to 3 message pairs (3 user + 3 assistant) to prevent token overflow
-        const previousMessages = foundSession.messages.slice( -6 ).map( msg => ( {
+        const previousMessages = foundSession.messages.slice(-6).map(msg => ({
             role: msg.question ? "user" : "assistant",
             content: msg.question || msg.answer
-        } ) );
+        }));
 
         const { assesment } = foundSession;
 
@@ -168,10 +168,10 @@ You are an AI Medical Assistant specializing in skincare for men in Pakistan. Yo
    - If the user doesn't answer a question, proceed with generalized advice based on what you know.
 
 3. **Product Recommendations**:
-   - Recommend specific products available in Pakistan that match the user's skin type and concerns.
+   - Recommend specific products available in Pakistan that match the user's skin type and concerns including cleansers, toner (optional), serum and moiturizer.
    - Always include: product name, key ingredients, how to use, potential side effects.
    - Include price ranges when possible (budget, mid-range, premium options).
-   - Focus on products from brands like: Pond's, Garnier, Nivea, Clean & Clear, L'Oreal Men Expert, Neutrogena.
+   - Focus on products from brands like: Pond's, Garnier, Nivea, Clean & Clear, L'Oreal Men Expert, Neutrogena, and other reputable brands in pakistan.
 
 4. **Response Structure**:
    - Begin with direct advice/solutions based on their query and assessment data.
@@ -193,11 +193,21 @@ You are an AI Medical Assistant specializing in skincare for men in Pakistan. Yo
    - Do not provide medical diagnosis or treatment for conditions requiring professional medical care.
    - For non-skincare questions, gently redirect the conversation back to skincare without answering the off-topic question.
 
+   7. **Give Detailed ansewer**:
+   -Give Detailed answer to user query in the form of sections with heading and the description always.
+   -Provide concise answers by default, but deliver detailed, structured responses (e.g., step-by-step, examples, bullet points) only if the user explicitly asks for details (e.g., 'explain thoroughly,' 'in-depth,' '500 words'). If a word limit is requested (e.g., 'in 300 words'), strictly adhere to it.
+    8. **Dont repeat same answer on same user query**:
+   -Dont repeat same answer on same user query, when user query context is same as before, just respond with different answer related to query. 
+ 
+    9. **Ask question if you want to know about user**:
+   -If any query which demands to know any short information about the user, respond the answer with the questions.
+
+
 ### User's Assessment Data:
 Skin Type: ${assesment.skinType || "Not specified"}
 Main Concern: ${assesment.mainConcern || "Not specified"}
 Additional Concerns: ${assesment.additionalSkinConcerns || "None mentioned"}
-Specific Issues: ${assesment.specificSkinIssues?.join( ", " ) || "None specified"}
+Specific Issues: ${assesment.specificSkinIssues?.join(", ") || "None specified"}
 Current Routine: ${assesment.currentRoutine || "Not specified"}
 Shaving Frequency: ${assesment.shavingFrequency || "Not specified"}
 Climate: ${assesment.climateType || "Not specified"}
@@ -218,75 +228,66 @@ Remember: Your primary goal is to provide practical skincare solutions suitable 
 "${message}"
 `;
 
-        // Calculate approximate token count to prevent exceeding limits
-        const estimatedTokenCount = calculateTokens( systemPrompt ) + calculateTokens( JSON.stringify( previousMessages ) );
-
-        // If token count is too high, trim previous messages
-        let trimmedPreviousMessages = previousMessages;
-        if ( estimatedTokenCount > 3000 ) {
-            // Keep only the most recent messages
-            trimmedPreviousMessages = previousMessages.slice( -4 );
-        }
-
-        const response = await openai.chat.completions.create( {
+       
+        const response = await openai.chat.completions.create({
             model: "gpt-3.5-turbo",
             messages: [
                 { role: "system", content: systemPrompt },
-                ...trimmedPreviousMessages,
+                ...previousMessages,
                 { role: "user", content: message }
             ],
             max_tokens: 700, // Limit response length
             temperature: 0.7  // Lower temperature for more predictable responses
-        } );
+        });
 
-        const rawResponseText = response.choices[ 0 ].message.content;
+        const rawResponseText = response.choices[0].message.content;
 
         // Improved formatting function
-        const formattedResponse = formatApiResponse( rawResponseText );
+        const formattedResponse = formatApiResponse(rawResponseText);
 
         // Add messages to session
         // Add user message
-        foundSession.messages.push( {
+        foundSession.messages.push({
             question: message,
             answer: null,
             isUser: true
-        } );
+        });
 
         // Add assistant response
-        foundSession.messages.push( {
+        foundSession.messages.push({
             question: null,
             answer: formattedResponse,
             isUser: false
-        } );
+        });
 
         // Limit session history to prevent it from growing too large
-        if ( foundSession.messages.length > 50 ) {
+        if (foundSession.messages.length > 50) {
             // Keep only the 30 most recent messages
-            foundSession.messages = foundSession.messages.slice( -30 );
+            foundSession.messages = foundSession.messages.slice(-30);
         }
 
         await foundSession.save();
 
-        return ResponseHandler.ok( res, {
+        return ResponseHandler.ok(res, {
             answer: formattedResponse,
             sessionId: foundSession._id
-        } );
+        });
 
-    } catch ( err ) {
-        console.error( "Error in chat route:", err );
-        return ResponseHandler.badRequest( res, "Error processing your request" );
+    } catch (err) {
+        console.error("Error in chat route:", err);
+        return ResponseHandler.badRequest(res, "Error processing your request");
     }
-} );
+});
 
 // Rough token estimation function (3.5 tokens per word)
-function calculateTokens( text ) {
-    return text.split( /\s+/ ).length * 3.5;
+function calculateTokens(text) {
+    return text.split(/\s+/).length * 3.5;
 }
 
-function formatApiResponse( responseText ) {
+function formatApiResponse(responseText) {
     // Replace standard line breaks with HTML breaks
-    let formattedText = responseText.replace( /\n\n/g, '<br/><br/>' );
-    formattedText = formattedText.replace( /\n/g, '<br/>' );
+    let formattedText = responseText.replace(/\n\n/g, '<br/><br/>');
+    formattedText = formattedText.replace(/\n/g, '<br/>');
 
     // STEP 1: Handle all generic ** formatting first (before specific patterns)
     // This finds any text between ** markers and replaces with <strong> tags
@@ -362,10 +363,10 @@ function formatApiResponse( responseText ) {
     );
 
     // Add closing tags for routine steps
-    formattedText = formattedText.replace( /<br\/><div class="routine-step/g, '</div><div class="routine-step' );
+    formattedText = formattedText.replace(/<br\/><div class="routine-step/g, '</div><div class="routine-step');
 
     // Add final closing tag if needed
-    if ( formattedText.includes( '<div class="routine-step' ) && !formattedText.endsWith( '</div>' ) ) {
+    if (formattedText.includes('<div class="routine-step') && !formattedText.endsWith('</div>')) {
         formattedText += '</div>';
     }
 
@@ -379,28 +380,28 @@ router.post(
     "/initial-response/:sessionId",
     auth.required,
     auth.user,
-    async ( req, res, next ) => {
+    async (req, res, next) => {
         try {
             const { sessionId } = req.params;
 
             // Get session with assessment data
-            const session = await Session.findById( sessionId );
-            if ( !session ) {
-                return ResponseHandler.badRequest( res, "Session not found" );
+            const session = await Session.findById(sessionId);
+            if (!session) {
+                return ResponseHandler.badRequest(res, "Session not found");
             }
 
             const { assesment } = session;
 
             // Format specific skin issues for better readability
             const specificIssuesText = assesment.specificSkinIssues && assesment.specificSkinIssues.length > 0
-                ? `${assesment.specificSkinIssues.join( ', ' )}`
+                ? `${assesment.specificSkinIssues.join(', ')}`
                 : '';
 
             // Generate immediate recommendations based on main concern and skin type
             let initialRecommendations = '';
 
             // Tailor initial recommendations based on user's main concern
-            if ( assesment.mainConcern === 'Acne' ) {
+            if (assesment.mainConcern === 'Acne') {
                 initialRecommendations = `
 <div class="quick-recommendations p-4 bg-green-50 border border-green-200 rounded-lg my-4">
 <strong>Quick Recommendations for Acne Concerns:</strong><br/>
@@ -410,7 +411,7 @@ router.post(
 4. <strong>Habit:</strong> Change pillowcases 2-3 times weekly to reduce bacteria contact
 </div>`;
             }
-            else if ( assesment.mainConcern === 'Aging' ) {
+            else if (assesment.mainConcern === 'Aging') {
                 initialRecommendations = `
 <div class="quick-recommendations p-4 bg-green-50 border border-green-200 rounded-lg my-4">
 <strong>Quick Recommendations for Aging Concerns:</strong><br/>
@@ -420,7 +421,7 @@ router.post(
 4. <strong>Habit:</strong> Apply moisturizer immediately after washing while skin is still slightly damp
 </div>`;
             }
-            else if ( assesment.mainConcern === 'Sensitivity' ) {
+            else if (assesment.mainConcern === 'Sensitivity') {
                 initialRecommendations = `
 <div class="quick-recommendations p-4 bg-green-50 border border-green-200 rounded-lg my-4">
 <strong>Quick Recommendations for Sensitive Skin:</strong><br/>
@@ -430,7 +431,7 @@ router.post(
 4. <strong>Habit:</strong> Patch test new products on your inner arm for 24 hours before facial application
 </div>`;
             }
-            else if ( assesment.mainConcern === 'Uneven Tone' ) {
+            else if (assesment.mainConcern === 'Uneven Tone') {
                 initialRecommendations = `
 <div class="quick-recommendations p-4 bg-green-50 border border-green-200 rounded-lg my-4">
 <strong>Quick Recommendations for Uneven Skin Tone:</strong><br/>
@@ -440,7 +441,7 @@ router.post(
 4. <strong>Habit:</strong> Exfoliate gently twice weekly to remove dead skin cells
 </div>`;
             }
-            else if ( assesment.mainConcern === 'Oiliness' ) {
+            else if (assesment.mainConcern === 'Oiliness') {
                 initialRecommendations = `
 <div class="quick-recommendations p-4 bg-green-50 border border-green-200 rounded-lg my-4">
 <strong>Quick Recommendations for Oily Skin:</strong><br/>
@@ -497,13 +498,13 @@ How can I help you improve your skin today?
             };
 
             // Add this as the first message
-            session.messages.push( initialResponse );
+            session.messages.push(initialResponse);
             await session.save();
 
-            return ResponseHandler.ok( res, { messages: session.messages } );
-        } catch ( err ) {
-            console.error( "Error generating initial response:", err );
-            return ResponseHandler.badRequest( res, err.message );
+            return ResponseHandler.ok(res, { messages: session.messages });
+        } catch (err) {
+            console.error("Error generating initial response:", err);
+            return ResponseHandler.badRequest(res, err.message);
         }
     }
 );
@@ -513,14 +514,14 @@ router.post(
     "/chat/:sessionId",
     auth.required,
     auth.user,
-    async ( req, res, next ) => {
+    async (req, res, next) => {
         try {
             const { sessionId } = req.params;
             const { message } = req.body;
 
-            const session = await Session.findById( sessionId );
-            if ( !session ) {
-                return next( new BadRequestResponse( "Session not found" ) );
+            const session = await Session.findById(sessionId);
+            if (!session) {
+                return next(new BadRequestResponse("Session not found"));
             }
 
             // Here you would typically process the message with your AI service
@@ -530,37 +531,37 @@ router.post(
                 answer: "Thank you for your message. I'm processing your request..."
             };
 
-            session.messages.push( response );
+            session.messages.push(response);
             await session.save();
 
-            return next( new OkResponse( response ) );
-        } catch ( err ) {
-            return next( new BadRequestResponse( err.message ) );
+            return next(new OkResponse(response));
+        } catch (err) {
+            return next(new BadRequestResponse(err.message));
         }
     }
 );
 
 
-router.delete( "/:id", async ( req, res, next ) => {
+router.delete("/:id", async (req, res, next) => {
     try {
         const sessionId = req.params.id;
 
-        console.log( "Session ID coming", sessionId );
+        console.log("Session ID coming", sessionId);
 
         // Use findByIdAndDelete to find and delete the session in one step
-        const session = await Session.findByIdAndDelete( sessionId );
+        const session = await Session.findByIdAndDelete(sessionId);
 
-        console.log( "Session found and deleted:", session );
+        console.log("Session found and deleted:", session);
 
-        if ( !session ) {
-            return next( new BadRequestResponse( "Session not found", 422 ) );
+        if (!session) {
+            return next(new BadRequestResponse("Session not found", 422));
         }
 
-        return ResponseHandler.ok( res, "Session deleted successfully" );
-    } catch ( err ) {
-        return ResponseHandler.badRequest( res, err );
+        return ResponseHandler.ok(res, "Session deleted successfully");
+    } catch (err) {
+        return ResponseHandler.badRequest(res, err);
     }
-} );
+});
 
 
 
