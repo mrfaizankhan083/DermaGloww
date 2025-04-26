@@ -236,7 +236,7 @@ Remember: Your primary goal is to provide practical skincare solutions suitable 
                 ...previousMessages,
                 { role: "user", content: message }
             ],
-            max_tokens: 700, // Limit response length
+            // max_tokens: 700, // Limit response length
             temperature: 0.7  // Lower temperature for more predictable responses
         });
 
@@ -261,9 +261,9 @@ Remember: Your primary goal is to provide practical skincare solutions suitable 
         });
 
         // Limit session history to prevent it from growing too large
-        if (foundSession.messages.length > 50) {
-            // Keep only the 30 most recent messages
-            foundSession.messages = foundSession.messages.slice(-30);
+        if (foundSession.messages.length > 200) {
+            // Keep only the 150 most recent messages
+            foundSession.messages = foundSession.messages.slice(-150);
         }
 
         await foundSession.save();
@@ -279,101 +279,68 @@ Remember: Your primary goal is to provide practical skincare solutions suitable 
     }
 });
 
-// Rough token estimation function (3.5 tokens per word)
-function calculateTokens(text) {
-    return text.split(/\s+/).length * 3.5;
-}
+
 
 function formatApiResponse(responseText) {
-    // Replace standard line breaks with HTML breaks
-    let formattedText = responseText.replace(/\n\n/g, '<br/><br/>');
-    formattedText = formattedText.replace(/\n/g, '<br/>');
-
-    // STEP 1: Handle all generic ** formatting first (before specific patterns)
-    // This finds any text between ** markers and replaces with <strong> tags
+    // First, normalize line breaks
+    let formattedText = responseText
+        .replace(/\n\n/g, '<br/><br/>')
+        .replace(/\n/g, '<br/>');
+    
+    // Convert section headers to simple bold text with consistent styling
+    const sectionHeaders = [
+        'Morning Routine', 'Evening Routine', 'Weekly Treatments', 'Daily Routine',
+        'Product Recommendations', 'Skin Analysis', 'Routine Suggestions',
+        'Tips and Advice', 'Next Steps', 'Key Points'
+    ];
+    
+    // Create a regex pattern for all section headers
+    const sectionPattern = new RegExp(`(${sectionHeaders.join('|')}):?(?=<br/>|$)`, 'g');
+    formattedText = formattedText.replace(
+        sectionPattern,
+        '<h3 class="font-semibold text-lg mb-2">$1</h3>'
+    );
+    
+    // Basic text formatting - just bold
     formattedText = formattedText.replace(
         /\*\*([^*]+)\*\*/g,
         '<strong>$1</strong>'
     );
-
-    // STEP 2: Format numbered step headers (now just checking for strong tags followed by colon)
+    
+    // Simple product recommendations with minimal styling
     formattedText = formattedText.replace(
-        /(\d+)\.\s+<strong>([^<:]+):<\/strong>/g,
-        '$1. <strong>$2:</strong>'
+        /<strong>Product Recommendations?:<\/strong>(.*?)(?=<h3|<br\/><br\/>|$)/gs,
+        '<div class="product-rec p-3 border-l-4 border-gray-300 my-2"><strong>Product Recommendations:</strong>$1</div>'
     );
-
-    // STEP 3: Format product names - look for product names mentioned after "like" or "such as"
+    
+    // Convert special boxes to simpler designs with consistent styling
+    const boxTypes = [
+        'Note|Warning|Important|Caution',
+        'How to Use|Usage Instructions|Application|Instructions',
+        'Potential Side Effects|Side Effects|Cautions'
+    ];
+    
+    boxTypes.forEach(type => {
+        formattedText = formattedText.replace(
+            new RegExp(`<strong>(${type}):<\/strong>(.*?)(?=<br\/><br\/>|<h3|$)`, 'gs'),
+            '<div class="info-box p-2 border-l-4 border-gray-300 my-2"><strong>$1:</strong>$2</div>'
+        );
+    });
+    
+    // Simplified numbered steps
     formattedText = formattedText.replace(
-        /(like|such as)\s+([A-Z][a-zA-Z\s&]+?)(\.|,|<br\/>|\s(?=[A-Z]))/g,
-        '$1 <strong>"$2"</strong>$3'
+        /(\d+)\.\s+(?!<)([^<]+)(?=<br\/>|$)/g,
+        '<div class="step-item flex mb-2"><span class="mr-2">$1.</span><span>$2</span></div>'
     );
-
-    // Format section headings that are on their own line and followed by numbered steps
+    
+    // Simplified bullet points
     formattedText = formattedText.replace(
-        /<strong>([^<:]+):<\/strong>(?=<br\/>[\s\S]*?\d+\.)/g,
-        '<h3 class="font-bold text-lg text-green-800 mt-4 mb-2">$1:</h3>'
+        /•\s+([^<]+)(?=<br\/>|$)/g,
+        '<div class="flex mb-1"><span class="mr-2">•</span><span>$1</span></div>'
     );
-
-    // Format recommended product names with a more generic approach
-    formattedText = formattedText.replace(
-        /<strong>Recommended Product:<\/strong>\s+([^<]+?)(?=<br\/>|$)/g,
-        '<strong>Recommended Product:</strong> <strong>"$1"</strong>'
-    );
-
-    // Format product recommendations in a highlighted box
-    formattedText = formattedText.replace(
-        /Product Recommendations:(.*?)(?=<br\/><br\/>|$)/gs,
-        '<div class="product-rec-box p-4 bg-green-50 border border-green-200 rounded-lg my-3"><strong>Product Recommendations:</strong>$1</div>'
-    );
-
-    // Highlight important warnings or notes
-    formattedText = formattedText.replace(
-        /(Note:|Warning:|Important:)(.*?)(?=<br\/><br\/>|$)/gs,
-        '<div class="note-box p-3 bg-yellow-50 border border-yellow-200 rounded-lg my-2"><strong>$1</strong>$2</div>'
-    );
-
-    // Create better structure for instructions/how to use sections
-    formattedText = formattedText.replace(
-        /<strong>(How to Use|Usage Instructions|Application):<\/strong>(.*?)(?=<br\/><strong>|$)/gs,
-        '<div class="instruction-box p-3 bg-blue-50 border border-blue-200 rounded-lg my-2"><h3 class="font-bold text-lg text-blue-800 mb-2">$1:</h3>$2</div>'
-    );
-
-    // Create better structure for side effects sections
-    formattedText = formattedText.replace(
-        /<strong>(Potential Side Effects|Side Effects|Cautions):<\/strong>(.*?)(?=<br\/><strong>|$)/gs,
-        '<div class="side-effects-box p-3 bg-yellow-50 border border-yellow-200 rounded-lg my-2"><h3 class="font-bold text-lg text-yellow-800 mb-2">$1:</h3>$2</div>'
-    );
-
-    // Create headers for markdown sections (# heading)
-    formattedText = formattedText.replace(
-        /^(#{1,3})\s+(.+?)(?=<br\/>|$)/gm,
-        '<h3 class="font-bold text-lg text-green-800 mt-4 mb-2">$2</h3>'
-    );
-
-    // Format morning/evening routine headers
-    formattedText = formattedText.replace(
-        /(Morning Routine:|Evening Routine:|Weekly Treatments:|Daily Routine:)(?=<br\/>|$)/gm,
-        '<h3 class="font-bold text-lg text-green-800 mt-4 mb-2">$1</h3>'
-    );
-
-    // Better format for numbered steps with styled number bullets
-    formattedText = formattedText.replace(
-        /(\d+)\.\s+(?!<strong>)([^<]+)(?=<br\/>|$)/g,
-        '<div class="routine-step my-2"><span class="step-number inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-700 text-white mr-2">$1</span>$2'
-    );
-
-    // Add closing tags for routine steps
-    formattedText = formattedText.replace(/<br\/><div class="routine-step/g, '</div><div class="routine-step');
-
-    // Add final closing tag if needed
-    if (formattedText.includes('<div class="routine-step') && !formattedText.endsWith('</div>')) {
-        formattedText += '</div>';
-    }
-
+    
     return `<div class="chat-response">${formattedText}</div>`;
 }
-
-
 
 // Add this new route for initial response
 router.post(
@@ -562,6 +529,54 @@ router.delete("/:id", async (req, res, next) => {
         return ResponseHandler.badRequest(res, err);
     }
 });
+
+// Backend route for generating detailed report
+router.post('/generate-report/:sessionId', auth.required, auth.user, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { messages } = req.body;  // Messages from the chat history
+  
+      const session = await Session.findById(sessionId);
+      if (!session) {
+        return res.status(404).send({ message: "Session not found" });
+      }
+  
+      // Prepare the data for AI to generate a report
+      const systemPrompt = `
+        You are a skincare assistant. Based on the following chat context and user profile, generate a detailed skincare report:
+  
+        ### User Profile:
+        - Skin Type: ${session.assesment.skinType}
+        - Main Concern: ${session.assesment.mainConcern}
+        - Additional Concerns: ${session.assesment.additionalSkinConcerns}
+  
+        ### Chat History:
+        ${messages.map(msg => msg.isUser ? `User: ${msg.question}` : `Assistant: ${msg.answer}`).join("\n")}
+  
+        ### Report:
+        Generate a comprehensive skincare report including product recommendations, routines, and tips.
+      `;
+  
+      // Use OpenAI API to generate the detailed report
+      const response = await openai.chat.completions.create({
+        model: "gpt-3.5-turbo",
+        messages: [{ role: "system", content: systemPrompt }],
+        temperature: 0.7,
+      });
+  
+      const report = response.choices[0].message.content;
+
+      // Improved formatting function
+      const formattedResponse = formatApiResponse(report);
+  
+      return res.status(200).json({ formattedResponse });
+  
+    } catch (err) {
+      console.error("Error generating report:", err);
+      return res.status(500).send({ message: "Error generating report" });
+    }
+  });
+  
 
 
 

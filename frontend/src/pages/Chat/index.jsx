@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { MessageCircle } from "lucide-react";
 import Markdown from "react-markdown";
@@ -13,6 +13,10 @@ const Chat = () => {
   const [loading, setLoading] = useState(false);
   const [userInput, setUserInput] = useState("");
   const messagesEndRef = useRef(null);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     const initializeChat = async () => {
@@ -86,6 +90,8 @@ const Chat = () => {
         ...prev.slice(0, -1), // Remove loading message
         { answer: response.data.data.answer, isUser: false }, // Add AI response
       ]);
+      scrollToBottom();
+
     } catch (error) {
       console.error("Error sending message:", error);
       // Replace loading message with error
@@ -103,6 +109,31 @@ const Chat = () => {
         block: "end"
       });
     }, 100);
+  };
+
+
+  const handleGenerateReport = async () => {
+    const token = localStorage.getItem("token");
+    setIsGeneratingReport(true);
+  
+    try {
+      // Request the backend to generate the report
+      const response = await axios.post(
+        `http://localhost:8000/api/session/generate-report/${sessionId}`,
+        { messages },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+  
+      // Redirect to the report page
+      navigate("/report", {
+        state: { report: response.data.formattedResponse },
+      });
+    } catch (error) {
+      console.error("Error generating report:", error);
+      // Show an error message to the user
+    } finally {
+      setIsGeneratingReport(false);
+    }
   };
 
   return (
@@ -133,15 +164,13 @@ const Chat = () => {
                     {message.isLoading ? (
                       <BeatLoader color="#7C9C73" size={8} />
                     ) : message.question ? (
-                      <div className="text-base md:text-lg font-medium leading-relaxed ">
-                        {message.question}
-                      </div>
+                      <div className="text-base md:text-lg font-medium leading-relaxed overflow-wrap-break-word word-break break-word">
+                      {message.question}
+                    </div>
+                    
                     ) : (
-                      <div className="prose prose-lg max-w-none prose-headings:text-sage-800 prose-p:leading-relaxed prose-strong:text-sage-700 prose-ul:my-2 prose-li:my-0">
-                        <Markdown 
-                          rehypePlugins={[rehypeRaw]}
-                          
-                        >
+                      <div className="markdown-content prose prose-lg max-w-none prose-headings:text-sage-800 break-words prose-p:leading-relaxed prose-strong:text-sage-700 prose-ul:my-2 prose-li:my-0">
+                        <Markdown rehypePlugins={[rehypeRaw]}>
                           {message.answer}
                         </Markdown>
                       </div>
@@ -176,6 +205,21 @@ const Chat = () => {
               <span className="hidden sm:inline font-medium">Send</span>
             </button>
           </form>
+
+          {/* <button
+  onClick={handleGenerateReport}
+  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+  disabled={loading || isGeneratingReport}
+>
+  {isGeneratingReport ? (
+    <>
+      <BeatLoader color="#ffffff" size={8} />
+      <span className="ml-2">Generating Report...</span>
+    </>
+  ) : (
+    "Generate Full Skincare Report"
+  )}
+</button> */}
         </div>
       </div>
     </div>

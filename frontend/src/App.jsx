@@ -1,5 +1,12 @@
 import './App.css';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from 'react-router-dom';
+import { useEffect, useState } from 'react';
+
 import Login from './pages/Auth/Login';
 import Signup from './pages/Auth/Signup';
 import SkinAssessment from './pages/SkinAssessment';
@@ -10,68 +17,54 @@ import Chat from './pages/Chat';
 import WelcomePage from './pages/WelcomePage';
 import ResetPassword from './pages/Auth/ResetPassword';
 import { ForgotPassword } from './pages/Auth/ForgotPassword';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
 import LoadingSpinner from './components/LoadingSpinner';
-
+import Report from './pages/Report';
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const location = useLocation();
 
-  const [ isAuthenticated, setIsAuthenticated ] = useState( false );
-  const [ loading, setLoading ] = useState( true );
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const userInfo = localStorage.getItem("userInfo");
 
-  useEffect( () => {
-    const verifyUser = async () => {
-      const token = localStorage.getItem( "token" );
-      console.log( "token", token )
-      if ( !token ) {
-        setIsAuthenticated( false );
-        setLoading( false );
-        return;
-      }
-      try {
-        const { data } = await axios.get( "http://localhost:8000/api/user/context", {
-          headers: { Authorization: `Bearer ${token}` },
-        } );
-        localStorage.setItem( "userInfo", JSON.stringify( data.data ) );
-        setIsAuthenticated( true );
-      } catch ( error ) {
-        console.error( "Authentication error:", error );
-        localStorage.removeItem( "token" );
-        localStorage.removeItem( "userInfo" );
-        setIsAuthenticated( false );
-      }
-      setLoading( false );
-    };
-    verifyUser();
-  }, [] );
+    if (token && userInfo) {
+      setUser(JSON.parse(userInfo));
+    } else {
+      setUser(null);
+    }
 
-  const ProtectedRoute = ( { children } ) => {
-    if ( loading ) return <LoadingSpinner />; // Show a loader while checking auth status
-    if ( !isAuthenticated ) return <Navigate to="/login" replace />;
-    return children;
-  };
+    setLoading(false);
+  }, [location]);
 
-  console.log( "Is authenticated", isAuthenticated )
+  if (loading) return <LoadingSpinner />;
 
   return (
-    <Router>
+    <Routes>
+      {!user ? (
+        <>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </>
+      ) : (
+        <>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<WelcomePage />} />
+            <Route path="assessment" element={<SkinAssessment />} />
+            <Route path="chat/:chatId" element={<Chat />} />
+            <Route path="report" element={<Report />} />
 
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
-
-        <Route path="/" element={<Layout />}>
-          <Route path="" index element={<WelcomePage />} />
-          <Route path="assessment" element={<SkinAssessment />} />
-          <Route path="chat/:chatId" element={<Chat />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="profile" element={<Profile />} />
-        </Route>
-      </Routes>
-    </Router>
+            <Route path="settings" element={<Settings />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </>
+      )}
+    </Routes>
   );
 }
 

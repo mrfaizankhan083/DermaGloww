@@ -116,7 +116,7 @@ const SideBar = () => {
 
 
     return (
-        <aside className="relative flex flex-col h-screen w-80 bg-white shadow-lg border-r border-[#E7EAE5]">
+        <aside className="relative flex flex-col h-screen w-25 bg-white shadow-lg border-r border-[#E7EAE5]">
             <div className="flex flex-col h-full p-4">
                 {/* Logo Section */}
                 <div className="flex items-center justify-center py-4 mb-2">

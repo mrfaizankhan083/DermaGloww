@@ -1,0 +1,8 @@
+/* Add these styles in your CSS (Tailwind or your own CSS file) */
+.markdown-content {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+  hyphens: auto;
+}
