@@ -212,15 +212,11 @@ Current Routine: ${assesment.currentRoutine || "Not specified"}
 Shaving Frequency: ${assesment.shavingFrequency || "Not specified"}
 Climate: ${assesment.climateType || "Not specified"}
 Work Environment: ${assesment.workEnvironment || "Not specified"}
-Exercise Frequency: ${assesment.exerciseFrequency || "Not specified"}
-Diet Type: ${assesment.dietType || "Not specified"}
-Stress Level: ${assesment.stressLevel || "Not specified"}
-Water Intake: ${assesment.waterIntake || "Not specified"}
-Sun Exposure: ${assesment.sunExposure || "Not specified"}
+
 Razor Burn Issues: ${assesment.razorBurnIssues || "Not specified"}
 Product Usage Frequency: ${assesment.productUsageFrequency || "Not specified"}
 Skin Texture: ${assesment.skinTextureDescription || "Not specified"}
-Alcohol Consumption: ${assesment.alcoholConsumption || "Not specified"}
+
 
 Remember: Your primary goal is to provide practical skincare solutions suitable for men in Pakistan, not to gather excessive information. Keep responses concise and to the point.
 
@@ -549,12 +545,17 @@ router.post('/generate-report/:sessionId', auth.required, auth.user, async (req,
         - Skin Type: ${session.assesment.skinType}
         - Main Concern: ${session.assesment.mainConcern}
         - Additional Concerns: ${session.assesment.additionalSkinConcerns}
+        - Skin Type: ${session.skinType || "Not specified"}
+        - Specific Issues: ${session.specificSkinIssues?.join(", ") || "None specified"}
+        - Current Routine: ${session.currentRoutine || "Not specified"}
+        - Shaving Frequency: ${session.shavingFrequency || "Not specified"}
+
   
         ### Chat History:
         ${messages.map(msg => msg.isUser ? `User: ${msg.question}` : `Assistant: ${msg.answer}`).join("\n")}
   
         ### Report:
-        Generate a comprehensive skincare report including product recommendations, routines, and tips.
+        Generate a comprehensive skincare report including product recommendations, precautionary measures, routines, and tips.
       `;
   
       // Use OpenAI API to generate the detailed report

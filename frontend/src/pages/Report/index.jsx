@@ -32,24 +32,54 @@ const Report = () => {
     );
   }
 
-  const handlePrint = () => {
-    window.print();
-  };
 
   const handleDownloadPDF = async () => {
     setIsExporting(true);
     const element = reportRef.current;
     
     try {
+      // Create a clone of the report content for PDF export
+      // This removes height restrictions that could cause content truncation
+      const clonedElement = element.cloneNode(true);
+      const container = document.createElement('div');
+      container.appendChild(clonedElement);
+      
+      // Remove any height/overflow restrictions from the cloned element
+      clonedElement.style.maxHeight = 'none';
+      clonedElement.style.height = 'auto';
+      clonedElement.style.overflow = 'visible';
+      
+      // Find any scrollable containers in the clone and remove their restrictions
+      const scrollableElements = clonedElement.querySelectorAll('[class*="overflow-y-auto"], [class*="overflow-auto"]');
+      scrollableElements.forEach(el => {
+        el.style.maxHeight = 'none';
+        el.style.height = 'auto';
+        el.style.overflow = 'visible';
+      });
+
       const opt = {
         margin: [15, 15],
         filename: "skincare-report.pdf",
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: { 
+          scale: 2, 
+          useCORS: true,
+          scrollY: 0,
+          // Ensure complete content capture
+          logging: true,
+          letterRendering: true,
+          windowHeight: Math.max(
+            document.body.scrollHeight, 
+            document.body.offsetHeight, 
+            document.documentElement.clientHeight, 
+            document.documentElement.scrollHeight, 
+            document.documentElement.offsetHeight
+          )
+        },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
       };
 
-      await html2pdf().set(opt).from(element).save();
+      await html2pdf().from(clonedElement).set(opt).save();
     } catch (error) {
       console.error("PDF generation error:", error);
     } finally {
@@ -78,9 +108,9 @@ const Report = () => {
   };
 
   return (
-    <div className=" bg-[#F8FAF5] py-8 px-4 print:bg-white print:p-0">
+    <div className="bg-[#F8FAF5] py-8 px-4 print:bg-white print:p-0">
       {/* Header actions - hidden when printing */}
-      <div className=" mx-auto mb-6 print:hidden">
+      <div className="mx-auto mb-6 print:hidden">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <button
             onClick={handleBackToChat}
@@ -91,20 +121,13 @@ const Report = () => {
           </button>
           
           <div className="flex flex-wrap gap-3 items-center">
-              <h1 className="fw-800 text-[#A2AA7B] fs-32 ">
-                Report Summary
-              </h1>
-            <button
-              onClick={handlePrint}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-all"
-            >
-              <Printer size={16} />
-              <span>Print</span>
-            </button>
-            
+            <h1 className="fw-800 text-[#A2AA7B] fs-32">
+              Report Summary
+            </h1>
+           
             <button
               onClick={handleDownloadPDF}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-[#A2AA7B] text-white rounded-lg hover:bg-[#8A9665] transition-all disabled:opacity-50"
               disabled={isExporting}
             >
               {isExporting ? (
@@ -122,7 +145,7 @@ const Report = () => {
             
             <button
               onClick={handleShareReport}
-              className="flex items-center gap-2 px-4 py-2 bg-[#A2AA7B] text-white rounded-lg hover:bg-sage-700 transition-all"
+              className="flex items-center gap-2 px-4 py-2 bg-[#A2AA7B] text-white rounded-lg hover:bg-[#8A9665] transition-all"
             >
               <Share2 size={16} />
               <span>Share</span>
@@ -132,20 +155,24 @@ const Report = () => {
       </div>
       
       <div className="mb-4">
-      <div 
-        ref={reportRef}
-        className="bg-white shadow-xl rounded-xl  w-full max-h-[70vh] overflow-y-auto mx-auto print:shadow-none print:rounded-none"
-      >
-        {/* Render the HTML content directly */}
+        {/* Changed this to be height-auto for PDF downloading */}
         <div 
-          className="p-2 sm:p-8"
-          dangerouslySetInnerHTML={{ __html: report }}
-        />
-      </div>
+          ref={reportRef}
+          className="bg-white shadow-xl rounded-xl w-full overflow-hidden mx-auto print:shadow-none print:rounded-none pdf-container"
+        >
+          {/* Viewing container with scrollable height */}
+          <div className="max-h-[70vh] overflow-y-auto">
+            {/* Render the HTML content directly */}
+            <div 
+              className="p-2 sm:p-8"
+              dangerouslySetInnerHTML={{ __html: report }}
+            />
+          </div>
+        </div>
       </div>
       
       {/* Footer - hidden when printing */}
-      <div className="w-full  mb-4 text-center text-gray-500 text-sm print:hidden">
+      <div className="w-full mb-4 text-center text-gray-500 text-sm print:hidden">
         <p>Generated on {new Date().toLocaleDateString()} | Keep this report for your skincare journey</p>
       </div>
     </div>
