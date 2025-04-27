@@ -11,7 +11,7 @@ const Header = () => {
   const onLogOut = () => {
     localStorage.setItem("token", null)
     localStorage.setItem("userInfo", null)
-    navigate("/login")
+    navigate("/home")
   }
 
   const user = JSON.parse(localStorage.getItem("userInfo"));

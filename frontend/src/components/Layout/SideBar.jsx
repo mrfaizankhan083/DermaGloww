@@ -119,13 +119,13 @@ const SideBar = () => {
         <aside className="relative flex flex-col h-screen w-25 bg-white shadow-lg border-r border-[#E7EAE5]">
             <div className="flex flex-col h-full p-4">
                 {/* Logo Section */}
-                <div className="flex items-center justify-center py-4 mb-2">
+                <Link to="/home" className="flex items-center justify-center py-4 mb-2" >
                     <img
                         src="/src/assets/logo2.png"
                         alt="SkinSmart AI Logo"
                         className="h-12 object-contain"
                     />
-                </div>
+                </Link>
 
                 {/* Chat Section */}
                 <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-sage-200 scrollbar-track-transparent">
