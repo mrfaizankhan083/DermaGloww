@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { addChat } from '../../store/chatSlice';
 import { useDispatch } from 'react-redux';
 import axios from "axios";
+import { startSession } from "../../utils/api";
 
 import { addSession } from '../../store/sessionSlice';
 
@@ -68,32 +69,16 @@ const SkinAssessment = () => {
 
   const submitAssessment = async ( e ) => {
     e.preventDefault();
-
-    const token = localStorage.getItem( "token" );
-
     try {
-      // First save the session
-      const response = await axios.post(
-        "http://localhost:8000/api/session/save",
-        { form: formData },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      const sessionId = response.data.data.id;
-      const chatName = `${formData.skinType} - ${formData.mainConcern || 'No Concern'}`;
-
-      const newSession = response.data.data;
+      // Create session and get initial assistant message in one call
+      const session = await startSession(formData);
 
       // Add session to redux store
-      dispatch( addSession( newSession ) );
+      dispatch( addSession( session ) );
 
-      // Navigate to chat with the form data
-      navigate( `/chat/${sessionId}`, {
-        state: {
-          formData,
-          isNewSession: true,
-          sessionId: sessionId
-        }
+      // Navigate to chat
+      navigate( `/chat/${session.id}`, {
+        state: { sessionId: session.id }
       } );
     } catch ( error ) {
       console.error( "Error saving session:", error );

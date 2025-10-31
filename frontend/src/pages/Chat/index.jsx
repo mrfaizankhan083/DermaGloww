@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { getSessionMessages, sendChatMessage, generateReport } from "../../utils/api";
 import { MessageCircle, FileText } from "lucide-react";
-import Markdown from "react-markdown";
+import MarkdownRenderer from "../../components/MarkdownRenderer";
 import { BeatLoader } from "react-spinners";
-import rehypeRaw from "rehype-raw";
 
 const Chat = () => {
   const location = useLocation();
@@ -19,30 +18,10 @@ const Chat = () => {
 
   useEffect(() => {
     const initializeChat = async () => {
-      const token = localStorage.getItem("token");
-
       try {
         setLoading(true);
-        // First get the session
-        const sessionResponse = await axios.get(
-          `http://localhost:8000/api/session/${sessionId}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        const sessionMessages = sessionResponse.data.data.messages;
-
-        // If it's a new session and there are no messages, get initial response
-        if (location.state?.isNewSession && sessionMessages.length === 0) {
-          const response = await axios.post(
-            `http://localhost:8000/api/session/initial-response/${sessionId}`,
-            { formData: location.state.formData },
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-          setMessages(response.data.data.messages);
-        } else {
-          // Use existing messages
-          setMessages(sessionMessages);
-        }
+        const sessionMessages = await getSessionMessages(sessionId);
+        setMessages(sessionMessages);
       } catch (error) {
         console.error("Error initializing chat:", error);
       } finally {
@@ -57,7 +36,6 @@ const Chat = () => {
     e.preventDefault();
     if (!userInput.trim()) return;
 
-    const token = localStorage.getItem("token");
     const newMessage = { question: userInput, isUser: true };
 
     // Add user message immediately
@@ -75,19 +53,12 @@ const Chat = () => {
     scrollToBottom();
 
     try {
-      const response = await axios.post(
-        `http://localhost:8000/api/session`,
-        {
-          message: userInput,
-          sessionId: sessionId,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await sendChatMessage({ sessionId, message: userInput });
 
       // Replace loading message with actual response
       setMessages((prev) => [
         ...prev.slice(0, -1), // Remove loading message
-        { answer: response.data.data.answer, isUser: false }, // Add AI response
+        { answer: response.answer, isUser: false },
       ]);
       scrollToBottom();
     } catch (error) {
@@ -110,24 +81,12 @@ const Chat = () => {
   };
 
   const handleGenerateReport = async () => {
-    const token = localStorage.getItem("token");
     setIsGeneratingReport(true);
-
     try {
-      // Request the backend to generate the report
-      const response = await axios.post(
-        `http://localhost:8000/api/session/generate-report/${sessionId}`,
-        { messages },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Redirect to the report page
-      navigate("/report", {
-        state: { report: response.data.formattedResponse },
-      });
+      const formattedResponse = await generateReport({ sessionId, messages });
+      navigate("/report", { state: { report: formattedResponse } });
     } catch (error) {
       console.error("Error generating report:", error);
-      // Show an error message to the user
     } finally {
       setIsGeneratingReport(false);
     }
@@ -193,11 +152,7 @@ const Chat = () => {
                         {message.question}
                       </div>
                     ) : (
-                      <div className="markdown-content prose prose-lg max-w-none prose-headings:text-sage-800 break-words prose-p:leading-relaxed prose-strong:text-sage-700 prose-ul:my-2 prose-li:my-0">
-                        <Markdown rehypePlugins={[rehypeRaw]}>
-                          {message.answer}
-                        </Markdown>
-                      </div>
+                      <MarkdownRenderer content={message.answer} />
                     )}
                   </div>
                 </div>

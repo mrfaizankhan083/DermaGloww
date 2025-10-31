@@ -21,6 +21,8 @@
     "react-router-dom": "^6.28.0",
     "react-spinners": "^0.16.1",
     "rehype-raw": "^7.0.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
     "sweetalert2": "^11.17.2"
   },
   "devDependencies": {

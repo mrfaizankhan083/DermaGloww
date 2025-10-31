@@ -1,3 +1,4 @@
+import MarkdownRenderer from "../../components/MarkdownRenderer";
 import React, { useRef, useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Printer, Download, Share2 } from "lucide-react";
@@ -161,12 +162,8 @@ const Report = () => {
           className="bg-white shadow-xl rounded-xl w-full overflow-hidden mx-auto print:shadow-none print:rounded-none pdf-container"
         >
           {/* Viewing container with scrollable height */}
-          <div className="max-h-[70vh] overflow-y-auto">
-            {/* Render the HTML content directly */}
-            <div 
-              className="p-2 sm:p-8"
-              dangerouslySetInnerHTML={{ __html: report }}
-            />
+          <div className="max-h-[70vh] overflow-y-auto p-2 sm:p-8">
+            <MarkdownRenderer content={report} />
           </div>
         </div>
       </div>
