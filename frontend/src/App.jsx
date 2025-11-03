@@ -20,6 +20,12 @@ import { ForgotPassword } from './pages/Auth/ForgotPassword';
 import LoadingSpinner from './components/LoadingSpinner';
 import Report from './pages/Report';
 import Home from './pages/Home';
+import AdminLayout from './components/AdminLayout';
+import ClinicsList from './pages/Admin/ClinicsList.jsx';
+import ClinicForm from './pages/Admin/ClinicForm.jsx';
+import ClinicDetail from './pages/ClinicDetail';
+import ExploreClinics from './pages/ExploreClinics';
+import UserClinicDetail from './pages/UserClinicDetail';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -45,28 +51,44 @@ function App() {
     <Routes>
       {!user ? (
         <>
-           
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </>
-      ) : (
+      ) : user?.role === "user" ? (
         <>
+          {/* User routes */}
           <Route path="/" element={<Layout />}>
             <Route index element={<WelcomePage />} />
             <Route path="assessment" element={<SkinAssessment />} />
             <Route path="chat/:chatId" element={<Chat />} />
             <Route path="report" element={<Report />} />
-
+            <Route path="explore-clinics" element={<ExploreClinics />} />
+            <Route path="clinic/:id" element={<UserClinicDetail />} />
             <Route path="settings" element={<Settings />} />
             <Route path="profile" element={<Profile />} />
           </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </>
+      ) : (
+        <>
+          {/* Admin routes */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="clinics" element={<ClinicsList />} />
+            <Route path="clinics/new" element={<ClinicForm />} />
+            <Route path="clinics/:id" element={<ClinicDetail />} />
+            <Route path="clinics/:id/edit" element={<ClinicForm />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/admin/clinics" replace />} />
+        </>
       )}
-       <Route path="/home" element={<Home />} />
+
+      {/* Public route */}
+      <Route path="/home" element={<Home />} />
     </Routes>
   );
 }

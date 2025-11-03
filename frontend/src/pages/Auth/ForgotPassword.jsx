@@ -51,7 +51,7 @@ export const ForgotPassword = () => {
       <div className="max-w-lg mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
         {/* Header */}
         <div className="px-6 py-6 bg-white border-b border-gray-100">
-          <h2 className="text-2xl font-bold text-[#5C6748]">
+          <h2 className="text-lg font-bold text-[#5C6748]">
             Forgot Password?
           </h2>
           <p className="mt-1 text-sm text-[#8C9669]">

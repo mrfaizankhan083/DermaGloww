@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MessageCircle, Settings, User, Edit, Trash2 } from 'lucide-react';
+import { MessageCircle, Settings, User, Edit, Trash2, Building2 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import axios from "axios";
@@ -130,7 +130,7 @@ const SideBar = () => {
                 {/* Chat Section */}
                 <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-sage-200 scrollbar-track-transparent">
                     <div className="flex items-center justify-between mb-6 px-2">
-                        <h2 className="text-xl font-semibold text-sage-700">Chat</h2>
+                        <h2 className="text-base font-semibold text-sage-700">Chat</h2>
                         <Link 
                             to="/assessment"
                             className="p-2 hover:bg-sage-100 rounded-lg transition-colors duration-200"
@@ -195,10 +195,22 @@ const SideBar = () => {
                     </div>
                 </div>
 
+                {/* Explore Clinics Link */}
+                <div className="mt-4 px-2">
+                    <Link
+                        to="/explore-clinics"
+                        className={`flex items-center px-4 py-3 rounded-lg transition-colors duration-200
+                            ${location.pathname === '/explore-clinics' ? 'bg-[#A2AA7B] text-white' : 'text-[#5C6748] hover:bg-[#D7E0BD]/20'}`}
+                    >
+                        <Building2 size={20} className="mr-2" />
+                        <span className="text-base font-medium">Explore Clinics</span>
+                    </Link>
+                </div>
+
                 {/* Settings Section */}
                 {isAuthenticated && (
                     <div className="mt-auto pt-4 border-t border-sage-200">
-                        <h2 className="text-lg font-semibold text-sage-700 mb-3 px-2">
+                        <h2 className="text-sm font-semibold text-sage-700 mb-3 px-2">
                             ACCOUNT
                         </h2>
                         <div className="space-y-1">

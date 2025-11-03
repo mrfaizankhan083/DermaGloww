@@ -46,8 +46,14 @@ const Login = () => {
       successToaster("Login Successful");
       localStorage.setItem("token", response.data.data.token);
       localStorage.setItem("userInfo", JSON.stringify(response.data.data));
-
-      navigate("/");
+       console.log("Response", response.data.data);
+      if(response.data.data.role === "admin") {
+        console.log("Admin");
+        navigate("/admin");
+      } else {
+        console.log("User");
+        navigate("/");
+      }
     } catch (error) {
       console.log("Error", error);
       if (error.response && error.response.data) {
@@ -80,7 +86,7 @@ const Login = () => {
           />
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-[#5C6748] mb-2">SkinSmart</h1>
+          <h1 className="text-xl font-bold text-[#5C6748] mb-2">SkinSmart</h1>
           <p className="text-[#7C8A5F]">AI-Powered Skincare Companion</p>
 
           <form className="space-y-6 mt-8" onSubmit={handleSubmit}>

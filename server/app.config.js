@@ -43,6 +43,7 @@ module.exports = ( app ) => {
   // Models/Schemas
   require( "./models/User" );
   require( "./models/Session" );
+  require( "./models/Clinic" );
 
   // API Routes
   app.use(require( "./routes" ) );

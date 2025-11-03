@@ -32,6 +32,32 @@ export const generateReport = async ({ sessionId, messages }) => {
   return data.formattedResponse;
 };
 
+// Clinics (Admin)
+export const createClinic = async (payload) => {
+  const { data } = await apiClient.post(`/clinic`, payload);
+  return data.data;
+};
+
+export const listClinics = async ({ page = 1, limit = 20 } = {}) => {
+  const { data } = await apiClient.get(`/clinic`, { params: { page, limit } });
+  return data.data;
+};
+
+export const getClinic = async (id) => {
+  const { data } = await apiClient.get(`/clinic/${id}`);
+  return data.data;
+};
+
+export const updateClinic = async (id, payload) => {
+  const { data } = await apiClient.put(`/clinic/${id}`, payload);
+  return data.data;
+};
+
+export const deleteClinic = async (id) => {
+  const { data } = await apiClient.delete(`/clinic/${id}`);
+  return data.data;
+};
+
 export default apiClient;
 
 

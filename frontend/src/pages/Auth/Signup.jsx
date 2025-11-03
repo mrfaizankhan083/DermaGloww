@@ -105,7 +105,7 @@ const Signup = () => {
       <div className="relative z-10 grid grid-cols-2 gap-8 w-full max-w-5xl bg-white/70 backdrop-blur-lg rounded-2xl shadow-2xl p-8">
         <div>
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#5C6748] mb-2">SkinSmart</h1>
+            <h1 className="text-xl font-bold text-[#5C6748] mb-2">SkinSmart</h1>
             <p className="text-[#7C8A5F]">Create Your Personalized Skincare</p>
           </div>
 

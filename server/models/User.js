@@ -43,6 +43,12 @@ const UserSchema = new mongoose.Schema(
       default: "pending",
     },
     
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
+    
     hash: { type: String, default: null },
     salt: { type: String, default: null },
   },
@@ -89,14 +95,13 @@ UserSchema.methods.generateJWT = function () {
 UserSchema.methods.toAuthJSON = function () {
   return {
     id: this._id,
-    email:this.email,
+    email: this.email,
     fullName: this.fullName,
     age: this.age,
     location: this.location,
-    otp: this.otp,
     authType: this.authType,
-    otp: this.otp,
     status: this.status,
+    role: this.role || "user",
 
     token: this.generateJWT(),
   };

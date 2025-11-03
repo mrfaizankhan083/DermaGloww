@@ -83,7 +83,7 @@ const Home = () => {
       <section className="pt-32 pb-20 px-4">
         <div className="container mx-auto flex flex-col lg:flex-row items-center">
           <div className="lg:w-1/2 mb-12 lg:mb-0">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#465635] leading-tight">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-[#465635] leading-tight">
               Your Personal <span className="text-[#A2AA7B]">Skincare Expert</span> Powered by AI
             </h1>
             <p className="mt-6 text-lg text-gray-600 max-w-xl">
@@ -156,7 +156,7 @@ const Home = () => {
       <section id="features" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#465635]">Our Key Features</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-[#465635]">Our Key Features</h2>
             <p className="mt-4 text-gray-600 max-w-xl mx-auto">
               Discover how our AI-powered platform revolutionizes your skincare routine with personalized guidance and expert recommendations.
             </p>
@@ -168,7 +168,7 @@ const Home = () => {
               <div className="w-14 h-14 bg-[#A2AA7B] rounded-lg flex items-center justify-center mb-6">
                 <MessageCircle size={24} className="text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-[#465635] mb-3">AI Assistance</h3>
+              <h3 className="text-base font-semibold text-[#465635] mb-3">AI Assistance</h3>
               <p className="text-gray-600">
                 Chat with our AI skincare expert to get personalized advice, product recommendations, and solutions for your specific skin concerns.
               </p>
@@ -179,7 +179,7 @@ const Home = () => {
               <div className="w-14 h-14 bg-[#A2AA7B] rounded-lg flex items-center justify-center mb-6">
                 <FileText size={24} className="text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-[#465635] mb-3">Detailed Reports</h3>
+              <h3 className="text-base font-semibold text-[#465635] mb-3">Detailed Reports</h3>
               <p className="text-gray-600">
                 Receive comprehensive skincare reports with actionable insights, custom routines, and product recommendations based on your skin assessment.
               </p>
@@ -190,7 +190,7 @@ const Home = () => {
               <div className="w-14 h-14 bg-[#A2AA7B] rounded-lg flex items-center justify-center mb-6">
                 <Shield size={24} className="text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-[#465635] mb-3">Science-Based Advice</h3>
+              <h3 className="text-base font-semibold text-[#465635] mb-3">Science-Based Advice</h3>
               <p className="text-gray-600">
                 Our AI is trained on dermatological research to provide evidence-based recommendations that are safe and effective for your skin type.
               </p>
@@ -203,7 +203,7 @@ const Home = () => {
       <section id="how-it-works" className="py-20 bg-[#F0F3EB]">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#465635]">How It Works</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-[#465635]">How It Works</h2>
             <p className="mt-4 text-gray-600 max-w-xl mx-auto">
               Getting started with your personalized skincare journey is simple and quick.
             </p>
@@ -213,8 +213,8 @@ const Home = () => {
             {/* Step 1 */}
             <div className="relative">
               <div className="bg-white p-6 rounded-xl shadow-md z-10 relative h-full flex flex-col">
-                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-xl mb-4">1</div>
-                <h3 className="text-xl font-semibold text-[#465635] mb-3">Complete Assessment</h3>
+                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-base mb-4">1</div>
+                <h3 className="text-base font-semibold text-[#465635] mb-3">Complete Assessment</h3>
                 <p className="text-gray-600 flex-grow">Answer a few questions about your skin type, concerns, and current routine.</p>
               </div>
               <div className="hidden md:block absolute top-1/2 left-full w-16 h-0.5 bg-[#A2AA7B] transform -translate-y-1/2 z-0"></div>
@@ -223,8 +223,8 @@ const Home = () => {
             {/* Step 2 */}
             <div className="relative">
               <div className="bg-white p-6 rounded-xl shadow-md z-10 relative h-full flex flex-col">
-                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-xl mb-4">2</div>
-                <h3 className="text-xl font-semibold text-[#465635] mb-3">Chat with AI</h3>
+                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-base mb-4">2</div>
+                <h3 className="text-base font-semibold text-[#465635] mb-3">Chat with AI</h3>
                 <p className="text-gray-600 flex-grow">Interact with our AI assistant to refine recommendations and ask specific questions.</p>
               </div>
               <div className="hidden md:block absolute top-1/2 left-full w-16 h-0.5 bg-[#A2AA7B] transform -translate-y-1/2 z-0"></div>
@@ -233,8 +233,8 @@ const Home = () => {
             {/* Step 3 */}
             <div>
               <div className="bg-white p-6 rounded-xl shadow-md z-10 relative h-full flex flex-col">
-                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-xl mb-4">3</div>
-                <h3 className="text-xl font-semibold text-[#465635] mb-3">Get Your Report</h3>
+                <div className="w-12 h-12 bg-[#A2AA7B] rounded-full flex items-center justify-center text-white font-bold text-base mb-4">3</div>
+                <h3 className="text-base font-semibold text-[#465635] mb-3">Get Your Report</h3>
                 <p className="text-gray-600 flex-grow">Receive a personalized skincare report with detailed recommendations and routines.</p>
               </div>
             </div>
@@ -245,7 +245,7 @@ const Home = () => {
       {/* CTA Section */}
       <section className="py-20 bg-[#A2AA7B] text-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Transform Your Skincare Routine?</h2>
+          <h2 className="text-xl md:text-2xl font-bold mb-6">Ready to Transform Your Skincare Routine?</h2>
           <p className="text-lg mb-8 max-w-2xl mx-auto opacity-90">
             Join thousands of users who have discovered their perfect skincare routine with our AI assistant.
           </p>

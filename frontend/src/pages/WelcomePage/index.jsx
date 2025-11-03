@@ -9,18 +9,18 @@ const WelcomePage = () => {
         {/* Logo and Brand */}
         <div className="flex items-center justify-center mb-6">
           <Droplet size={36} className="text-[#A2AA7B] mr-2" />
-          <h1 className="text-3xl md:text-4xl font-bold text-[#A2AA7B]">
+          <h1 className="text-2xl md:text-3xl font-bold text-[#A2AA7B]">
             SkinSmart AI
           </h1>
         </div>
 
         {/* Welcome Message */}
         <div className="space-y-3 mb-6">
-          <h2 className="text-2xl md:text-3xl font-semibold text-[#5C6748]">
+          <h2 className="text-lg md:text-xl font-semibold text-[#5C6748]">
             Welcome to Your Personal Skin Care Assistant
           </h2>
           
-          <p className="text-base md:text-lg text-[#5C6748]/80 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm md:text-base text-[#5C6748]/80 max-w-2xl mx-auto leading-relaxed">
             Get personalized skincare advice, routines, and recommendations tailored 
             specifically to your skin type and concerns.
           </p>
@@ -56,17 +56,30 @@ const WelcomePage = () => {
           </div>
         </div>
 
-        {/* CTA Button */}
-        <Link
-          to="/assessment"
-          className="inline-block px-6 py-3 text-base font-semibold text-white 
-            bg-[#A2AA7B] hover:bg-[#8B936A] 
-            rounded-xl shadow-lg hover:shadow-xl
-            transform hover:-translate-y-0.5 
-            transition-all duration-200 ease-in-out"
-        >
-          Start Conversation with SkinSmart AI →
-        </Link>
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6">
+          <Link
+            to="/assessment"
+            className="inline-block px-6 py-3 text-base font-semibold text-white 
+              bg-[#A2AA7B] hover:bg-[#8B936A] 
+              rounded-xl shadow-lg hover:shadow-xl
+              transform hover:-translate-y-0.5 
+              transition-all duration-200 ease-in-out"
+          >
+            Start Conversation with SkinSmart AI →
+          </Link>
+          
+          <Link
+            to="/explore-clinics"
+            className="inline-block px-6 py-3 text-base font-semibold text-[#5C6748]
+              bg-white hover:bg-[#F5F7F0] border-2 border-[#A2AA7B]
+              rounded-xl shadow-lg hover:shadow-xl
+              transform hover:-translate-y-0.5 
+              transition-all duration-200 ease-in-out"
+          >
+            Explore Clinics →
+          </Link>
+        </div>
 
         {/* Optional Subtle Footer Text */}
         <p className="text-xs text-[#5C6748]/60 mt-4">

@@ -88,12 +88,12 @@ const SkinAssessment = () => {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-6xl  shadow-lg rounded-xl p-4 max-h-[85vh] overflow-y-auto">
-        <h1 className="text-2xl font-bold text-[#5C6748] mb-4 text-center">Skin Assessment</h1>
+        <h1 className="text-lg font-bold text-[#5C6748] mb-4 text-center">Skin Assessment</h1>
 
         <form className="space-y-4 px-4 md:px-6" onSubmit={submitAssessment}>
           {/* Skin Type & Concerns Section */}
           <div className="mb-4">
-            <h2 className="text-xl font-semibold text-[#5C6748] mb-2">Skin Profile</h2>
+            <h2 className="text-base font-semibold text-[#5C6748] mb-2">Skin Profile</h2>
 
             {/* Skin Type */}
             <div className="mb-3">
@@ -181,7 +181,7 @@ const SkinAssessment = () => {
 
           {/* Grooming & Lifestyle Section */}
           <div className="mb-4">
-            <h2 className="text-xl font-semibold text-[#5C6748] mb-2">Grooming & Lifestyle</h2>
+            <h2 className="text-base font-semibold text-[#5C6748] mb-2">Grooming & Lifestyle</h2>
 
             {/* Shaving Details */}
             <div className="mb-3">

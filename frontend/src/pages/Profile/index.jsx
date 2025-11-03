@@ -69,7 +69,7 @@ const Profile = () => {
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
         {/* Header Section */}
         <div className="px-6 py-6 bg-white border-b border-gray-100">
-          <h2 className="text-2xl font-bold text-[#5C6748]">
+          <h2 className="text-lg font-bold text-[#5C6748]">
             Profile Information
           </h2>
           <p className="mt-1 text-sm text-[#8C9669]">
