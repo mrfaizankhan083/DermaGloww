@@ -58,6 +58,13 @@ export const deleteClinic = async (id) => {
   return data.data;
 };
 
+// Weather Recommendations
+export const getWeatherRecommendation = async ({ lat, lng, city }) => {
+  const params = city ? { city } : { lat, lng };
+  const { data } = await apiClient.get(`/recommendation/weather`, { params });
+  return data.data;
+};
+
 export default apiClient;
 
 

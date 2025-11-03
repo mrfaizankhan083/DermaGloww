@@ -18,6 +18,8 @@ const config = {
   },
   allowedOrigins: [ "http://localhost:5173" ],
   OPENAI_API_KEY: process.env.OPEN_AI_KEY,
+  OPENWEATHER_API_KEY: process.env.OPENWEATHER_API_KEY,
+  WEATHERAPI_KEY: process.env.WEATHERAPI_KEY,
 
 };
 

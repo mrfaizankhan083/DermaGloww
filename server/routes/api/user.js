@@ -21,7 +21,6 @@ router.put(
   auth.user,
   async (request, response) => {
     try {
-      console.log("body for update", request.body);
       const { fullName, phone, location, age } = request.body;
       const userId = request.user._id;
 
