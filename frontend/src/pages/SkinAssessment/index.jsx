@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { addChat } from '../../store/chatSlice';
-import { useDispatch } from 'react-redux';
-import axios from "axios";
-import { startSession } from "../../utils/api";
-
-import { addSession } from '../../store/sessionSlice';
 
 const SkinAssessment = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [ formData, setFormData ] = useState( {
     // Basic Skin Profile
@@ -67,44 +60,34 @@ const SkinAssessment = () => {
     setFormData( prev => ( { ...prev, [ name ]: value } ) );
   };
 
-  const submitAssessment = async ( e ) => {
+  const submitAssessment = ( e ) => {
     e.preventDefault();
-    try {
-      // Create session and get initial assistant message in one call
-      const session = await startSession(formData);
-
-      // Add session to redux store
-      dispatch( addSession( session ) );
-
-      // Navigate to chat
-      navigate( `/chat/${session.id}`, {
-        state: { sessionId: session.id }
-      } );
-    } catch ( error ) {
-      console.error( "Error saving session:", error );
-    }
+    // Navigate to chat with mock data
+    navigate( `/chat/demo-session`, {
+      state: { sessionId: 'demo-session' }
+    } );
   };
   
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-6xl  shadow-lg rounded-xl p-4 max-h-[85vh] overflow-y-auto">
-        <h1 className="text-lg font-bold text-[#5C6748] mb-4 text-center">Skin Assessment</h1>
+    <div className="min-h-screen flex items-center justify-center px-3 sm:px-4 ">
+      <div className="w-full  p-1 sm:p-2 md:p-3 max-h-[80vh] overflow-y-auto">
+        <h1 className="text-lg sm:text-xl font-bold text-[#5C6748] mb-4 sm:mb-6 text-center">Skin Assessment</h1>
 
-        <form className="space-y-4 px-4 md:px-6" onSubmit={submitAssessment}>
+        <form className="space-y-3 sm:space-y-4 px-2 sm:px-4 md:px-6" onSubmit={submitAssessment}>
           {/* Skin Type & Concerns Section */}
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-[#5C6748] mb-2">Skin Profile</h2>
+          <div className="mb-3 sm:mb-4">
+            <h2 className="text-sm sm:text-base font-semibold text-[#5C6748] mb-2 sm:mb-3">Skin Profile</h2>
 
             {/* Skin Type */}
-            <div className="mb-3">
-              <label className="block text-sm font-medium text-[#5C6748] mb-1">
+            <div className="mb-2.5 sm:mb-3">
+              <label className="block text-xs sm:text-sm font-medium text-[#5C6748] mb-1.5 sm:mb-2">
                 Skin Type
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
                 {[ 'Oily', 'Dry', 'Combination', 'Normal' ].map( type => (
                   <label
                     key={type}
-                    className={`p-2 text-center border rounded-lg cursor-pointer ${formData.skinType === type
+                    className={`p-2 sm:p-2.5 text-xs sm:text-sm text-center border rounded-lg cursor-pointer transition-colors ${formData.skinType === type
                       ? 'bg-[#A2AA7B] text-white'
                       : 'border-[#A2AA7B] text-[#5C6748]'
                       }`}
@@ -124,15 +107,15 @@ const SkinAssessment = () => {
             </div>
 
             {/* Main Concerns */}
-            <div className="mb-3">
-              <label className="block text-sm font-medium text-[#5C6748] mb-1">
+            <div className="mb-2.5 sm:mb-3">
+              <label className="block text-xs sm:text-sm font-medium text-[#5C6748] mb-1.5 sm:mb-2">
                 Primary Skin Concern
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
                 {[ 'Aging', 'Acne', 'Uneven Tone', 'Sensitivity', 'Oiliness' ].map( concern => (
                   <label
                     key={concern}
-                    className={`p-2 text-center border rounded-lg cursor-pointer ${formData.mainConcern === concern
+                    className={`p-2 sm:p-2.5 text-xs sm:text-sm text-center border rounded-lg cursor-pointer transition-colors ${formData.mainConcern === concern
                       ? 'bg-[#A2AA7B] text-white'
                       : 'border-[#A2AA7B] text-[#5C6748]'
                       }`}
@@ -153,14 +136,14 @@ const SkinAssessment = () => {
 
             {/* Specific Skin Issues */}
             <div>
-              <label className="block text-sm font-medium text-[#5C6748] mb-1">
+              <label className="block text-xs sm:text-sm font-medium text-[#5C6748] mb-1.5 sm:mb-2">
                 Specific Skin Issues
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
                 {[ 'Blackheads', 'Whiteheads', 'Razor Burn', 'Dark Circles', 'Fine Lines' ].map( issue => (
                   <label
                     key={issue}
-                    className={`p-2 flex items-center border rounded-lg cursor-pointer ${formData.specificSkinIssues.includes( issue )
+                    className={`p-2 sm:p-2.5 flex items-center text-xs sm:text-sm border rounded-lg cursor-pointer transition-colors ${formData.specificSkinIssues.includes( issue )
                       ? 'bg-[#A2AA7B] text-white'
                       : 'border-[#A2AA7B] text-[#5C6748]'
                       }`}

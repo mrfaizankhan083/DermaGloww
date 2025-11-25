@@ -1,187 +1,133 @@
-import React, { useEffect, useState, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { getSessionMessages, sendChatMessage, generateReport } from "../../utils/api";
+import React, { useRef } from "react";
 import { MessageCircle, FileText } from "lucide-react";
 import MarkdownRenderer from "../../components/MarkdownRenderer";
-import { BeatLoader } from "react-spinners";
 
 const Chat = () => {
-  const location = useLocation();
-  const { sessionId } = location.state;
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [userInput, setUserInput] = useState("");
   const messagesEndRef = useRef(null);
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
-  const navigate = useNavigate();
+  // Mock messages for UI showcase
+  const mockMessages = [
+    {
+      question: "What's your recommended morning skincare routine?",
+      isUser: true,
+    },
+    {
+      answer: `## Morning Skincare Routine for Men
 
-  useEffect(() => {
-    const initializeChat = async () => {
-      try {
-        setLoading(true);
-        const sessionMessages = await getSessionMessages(sessionId);
-        setMessages(sessionMessages);
-      } catch (error) {
-        console.error("Error initializing chat:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+Based on your assessment, here's an ideal morning routine:
 
-    initializeChat();
-  }, [sessionId, location.state]);
+### Step 1: Cleanse
+- Use a gentle **water-based cleanser**
+- Focus on the T-zone (forehead, nose, chin)
+- Rinse with lukewarm water
 
-  const sendMessage = async (e) => {
-    e.preventDefault();
-    if (!userInput.trim()) return;
+### Step 2: Tone
+- Apply a **hydrating toner**
+- Use upward strokes with a cotton pad
 
-    const newMessage = { question: userInput, isUser: true };
+### Step 3: Moisturize
+- Use a **lightweight facial moisturizer**
+- Apply to face and neck
 
-    // Add user message immediately
-    setMessages((prev) => [...prev, newMessage]);
-
-    // Add loading message
-    const loadingMessage = {
-      answer: "...",
-      isLoading: true,
+### Step 4: Sun Protection
+- Apply **SPF 30+ sunscreen**
+- Reapply every 2 hours if outdoors`,
       isUser: false,
-    };
-    setMessages((prev) => [...prev, loadingMessage]);
+    },
+    {
+      question: "What about evening routine?",
+      isUser: true,
+    },
+    {
+      answer: `## Evening Skincare Routine
 
-    setUserInput("");
-    scrollToBottom();
+### Step 1: Cleanse (Double Cleanse)
+- Start with **oil cleanser** for makeup/sunscreen
+- Follow with **water-based cleanser**
 
-    try {
-      const response = await sendChatMessage({ sessionId, message: userInput });
+### Step 2: Exfoliate (2-3 times/week)
+- Use a gentle **chemical exfoliant**
+- Apply for 10 minutes, then rinse
 
-      // Replace loading message with actual response
-      setMessages((prev) => [
-        ...prev.slice(0, -1), // Remove loading message
-        { answer: response.answer, isUser: false },
-      ]);
-      scrollToBottom();
-    } catch (error) {
-      console.error("Error sending message:", error);
-      // Replace loading message with error
-      setMessages((prev) => [
-        ...prev.slice(0, -1),
-        { answer: "Sorry, there was an error processing your request." },
-      ]);
-    }
-  };
+### Step 3: Treatments
+- Apply targeted **serums** for specific concerns
+- Wait 2-3 minutes for absorption
 
-  const scrollToBottom = () => {
-    setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "end",
-      });
-    }, 100);
-  };
-
-  const handleGenerateReport = async () => {
-    setIsGeneratingReport(true);
-    try {
-      const formattedResponse = await generateReport({ sessionId, messages });
-      navigate("/report", { state: { report: formattedResponse } });
-    } catch (error) {
-      console.error("Error generating report:", error);
-    } finally {
-      setIsGeneratingReport(false);
-    }
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, []);
+### Step 4: Night Moisturizer
+- Use a richer **night cream**
+- This helps skin repair overnight`,
+      isUser: false,
+    },
+  ];
 
   return (
     <div className="h-full flex flex-col bg-[#F8FAF5] pt-1">
       {/* Report Generation Button - Now at the top */}
-      <div className="px-4 md:px-6 py-2">
+      <div className="px-3 sm:px-4 md:px-6 py-1.5 sm:py-2">
         <div className="max-w-8xl mx-auto flex justify-end">
           <button
-            onClick={handleGenerateReport}
-            className="px-4 py-2.5 bg-[#A2AA7B] text-white rounded-lg hover:bg-[#8A9665] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
-            disabled={loading || isGeneratingReport}
+            className="px-3 sm:px-4 py-2 text-xs sm:text-sm bg-[#A2AA7B] text-white rounded-lg hover:bg-[#8A9665] transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg whitespace-nowrap"
+            title="Report generation coming soon"
           >
-            <FileText size={18} />
-            {isGeneratingReport ? (
-              <>
-                <BeatLoader color="#ffffff" size={8} />
-                <span className="ml-1">Generating...</span>
-              </>
-            ) : (
-              <span>Generate Skincare Report</span>
-            )}
+            <FileText size={16} />
+            <span className="hidden sm:inline">Generate Report</span>
           </button>
         </div>
       </div>
 
       <div className="flex-1 overflow-hidden">
         <div
-          className="h-full px-4 md:px-6 py-4 overflow-y-auto"
+          className="h-full px-3 sm:px-4 md:px-6 py-3 sm:py-4 overflow-y-auto"
           id="chat-messages"
         >
-          <div className="max-w-8xl mx-auto space-y-6">
-            {loading && messages.length === 0 ? (
-              <div className="flex justify-center items-center h-full min-h-[200px]">
-                <BeatLoader color="#7C9C73" size={12} />
-              </div>
-            ) : (
-              messages.map((message, index) => (
+          <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
+            {mockMessages.map((message, index) => (
+              <div
+                key={index}
+                className={`flex ${
+                  message.isUser ? "justify-end" : "justify-start"
+                }`}
+              >
                 <div
-                  key={index}
-                  className={`flex ${
-                    message.isUser ? "justify-end" : "justify-start"
-                  }`}
+                  className={`max-w-xs sm:max-w-md md:max-w-2xl rounded-2xl p-3 sm:p-4 md:p-6 text-sm sm:text-base ${
+                    message.isUser
+                      ? "bg-[#A2AA7B] text-white shadow-lg"
+                      : "bg-white text-gray-800 shadow-lg border-2 border-sage-100"
+                  } ${message.isUser ? "rounded-tr-none" : "rounded-tl-none"} 
+                  transform transition-all duration-200 hover:shadow-xl`}
                 >
-                  <div
-                    className={`max-w-[85%] rounded-2xl p-6 ${
-                      message.isUser
-                        ? "bg-[#A2AA7B] text-white shadow-lg"
-                        : "bg-white text-gray-800 shadow-lg border-2 border-sage-100"
-                    } ${message.isUser ? "rounded-tr-none" : "rounded-tl-none"} 
-                    transform transition-all duration-200 hover:shadow-xl`}
-                  >
-                    {message.isLoading ? (
-                      <BeatLoader color="#7C9C73" size={8} />
-                    ) : message.question ? (
-                      <div className="text-base md:text-lg font-medium leading-relaxed overflow-wrap-break-word word-break break-word">
-                        {message.question}
-                      </div>
-                    ) : (
-                      <MarkdownRenderer content={message.answer} />
-                    )}
-                  </div>
+                  {message.question ? (
+                    <div className="leading-relaxed overflow-wrap-break-word word-break break-word">
+                      {message.question}
+                    </div>
+                  ) : (
+                    <MarkdownRenderer content={message.answer} />
+                  )}
                 </div>
-              ))
-            )}
+              </div>
+            ))}
             <div ref={messagesEndRef} />
           </div>
         </div>
       </div>
 
-      {/* Message Input */}
-      <div className="border-t border-sage-200 bg-white px-4 md:px-6 py-4 shadow-lg">
+      {/* Message Input - Static UI */}
+      <div className="border-t border-sage-200 bg-white px-3 sm:px-4 md:px-6 py-3 sm:py-4 shadow-lg">
         <div className="w-full mx-auto">
-          <form onSubmit={sendMessage} className="flex gap-3 items-center">
+          <form className="flex gap-2 sm:gap-3 items-center">
             <input
               type="text"
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              className="flex-1 p-4 text-base border-2 border-sage-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-sage-500 bg-white transition-all duration-200"
               placeholder="Type your message..."
-              disabled={loading}
+              className="flex-1 p-2.5 sm:p-3 md:p-4 text-xs sm:text-sm border-2 border-sage-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-sage-500 bg-white transition-all duration-200"
+              disabled
             />
             <button
-              type="submit"
-              className="px-6 py-4 bg-[#A2AA7B] text-white rounded-xl hover:bg-[#8A9665] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
-              disabled={loading || !userInput.trim()}
+              type="button"
+              className="px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 md:py-4 bg-[#A2AA7B] text-white rounded-xl hover:bg-[#8A9665] transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg flex-shrink-0"
+              disabled
             >
-              <MessageCircle size={20} />
-              <span className="hidden sm:inline font-medium">Send</span>
+              <MessageCircle size={18} />
+              <span className="hidden sm:inline text-sm font-medium">Send</span>
             </button>
           </form>
         </div>
