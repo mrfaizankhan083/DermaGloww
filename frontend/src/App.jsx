@@ -16,6 +16,7 @@ import WelcomePage from './pages/WelcomePage';
 import ResetPassword from './pages/Auth/ResetPassword';
 import { ForgotPassword } from './pages/Auth/ForgotPassword';
 import LoadingSpinner from './components/LoadingSpinner';
+import Home from './pages/Home';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -41,11 +42,13 @@ function App() {
     <Routes>
       {!user ? (
         <>
+          {/* Landing page - shown to all unauthenticated users */}
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </>
       ) : (
         <>

@@ -68,17 +68,6 @@ const WelcomePage = () => {
           >
             Start Conversation with SkinSmart AI →
           </Link>
-          
-          <Link
-            to="/explore-clinics"
-            className="inline-block px-6 py-3 text-base font-semibold text-[#5C6748]
-              bg-white hover:bg-[#F5F7F0] border-2 border-[#A2AA7B]
-              rounded-xl shadow-lg hover:shadow-xl
-              transform hover:-translate-y-0.5 
-              transition-all duration-200 ease-in-out"
-          >
-            Explore Clinics →
-          </Link>
         </div>
 
         {/* Optional Subtle Footer Text */}
